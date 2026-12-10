@@ -1,82 +1,128 @@
-# Latent regime (Markov) states on top of M3: prototype and comparison
+# Latent regimes (hidden Markov switching) inside M3
 
-Experimental, overnight 2026-11-05/06. Nothing here touches production M3 (engine, pipeline, manuscript and app are unchanged).
+> **Short answer (2026-11-05 to 2026-11-06, four rounds).** We built M3 variants in which the drives' set-points switch between discrete regimes, such as rest and tilt, following a hidden Markov chain.
+> - **Where the gated two-regime model is better than M3:** state reconstruction in scenarios with regime changes (RMSE 20–60% lower), residual structure (fewer autocorrelation violations, better KS pass) and dating transitions.
+> - **What it fails:** a frozen validation on 109 untouched exercise recordings could not establish that it predicts held-out beats as well as M3.
+> - **The deciding factor:** its person-level indices are less reliable than M3's.
+>
+> We kept M3 as the model for person-level latent states. The regime model is the better tool only when the question is fit, residuals or the timing of transitions. Nothing in this folder changes the published model, pipeline or manuscript.
 
-## Question
+Terms (M3, x_p, x_s, τ_p, held-out score, nats/beat, KS, PACF, coverage, ICC, gate) are explained in [`experiments/README.md`](../README.md#glossary).
 
-Can latent discrete regimes (a hidden Markov chain over beats) explain autonomic transitions better than the step functions of the events model, and do it at least as well as M3 in state reconstruction, informativeness, physiological realism and residual structure?
+## Why we asked
 
-## Model (`reg_filter.cpp`, `lib.R`)
+M3 treats each drive as an Ornstein–Uhlenbeck process fluctuating around a fixed level. Physiological perturbations look more like *switches*: tilting the table or starting exercise moves both drives to a new level, which they hold for minutes. M3 represents such a switch only through its noise.
 
-M3 with regime-dependent set-points: each drive relaxes toward `mu_b(s_k)`, where the regime `s_k` is constant within a beat and follows a Markov chain. Regime 0 is the reference (`mu = 0`, i.e. M3 itself). Covariances do not depend on the regime, so regimes only shift the predicted mean; the Kalman filter is run per regime and collapsed after each beat (GPB1). `nu0` and `sigma²` are explicit parameters; priors on tau_p, tau_s, separation, jitter as in M3, plus `mu ~ N(0, 0.8²)` and a persistence prior on the stay probabilities.
+That mismatch shows up in several ways:
+- the fast time constant inflates (median τ_p of 16.5 s in exercise, against a prior of 3–6 s);
+- residuals are autocorrelated;
+- residual tests fail.
 
-Variants compared (all fitted by BFGS in whitened coordinates, initialised from a change-point fit):
+We asked whether discrete latent regimes explain transitions better. The yardstick was to be at least as good as M3 on four things: state reconstruction, informativeness, physiological realism and residual structure.
+
+## The model, in plain terms
+
+Each drive relaxes toward a set-point μ_b(s_k) that depends on the current regime s_k. The regime is constant within a beat and follows a Markov chain across beats. Regime 0 has μ = 0, which is M3 itself.
+
+Regimes shift only the predicted mean, not the noise. The Kalman filter runs once per regime, and the results are merged after each beat. This merge (GPB1) is an approximation.
+
+The model adds three things to M3's priors:
+- a prior on the set-points, μ ~ N(0, 0.8²);
+- a "persistence" prior that favours staying in a regime;
+- a **gate**: the regime model is used only if a change-point search gains at least 9 log-likelihood units over M3. Otherwise the result is M3. This keeps it from inventing regimes at rest.
+
+Code: `reg_filter.cpp` (filter), `lib.R` (fitting, change-point search, simulation).
+
+## The four rounds
+
+| Round | Folder | What changed | Main finding |
+|---|---|---|---|
+| 1 | this file | first prototype; variants CP, HMM2, HMM3, gated HMM2 (HMM2g) | HMM2g wins among regime variants; held-out exercise score worse than M3 |
+| 2 | [`v2/`](v2/README.md) | reciprocity prior, smoothed regime probabilities, oscillator variant, hybrid with the events model, gate calibration, repeated-manoeuvre reliability | the held-out loss came from degenerate recordings and unphysiological targets; the reciprocity prior fixes the latter |
+| 3 | [`v2/validation/`](v2/validation/report.md) | frozen protocol on 109 untouched exercise recordings | residual structure better (established); held-out non-inferiority **not established** |
+| 4 | [`v3/`](v3/README.md) | robust predictive density for the held-out tail; indices from regime parameters | parity on held-out but non-inferiority still not shown; regime-based indices less reliable than M3's |
+
+## Round 1 in detail
+
+**Variants:**
 
 | Variant | Description |
 |---|---|
 | M3 | production model |
-| M3E_det | M3 plus step events estimated from the same RR (the earlier comparison) |
-| CP | one rectangular regime `[t0, t1]` found by grid + Nelder–Mead, amplitudes by GLS |
-| HMM2 | two regimes (reference + one), persistence prior 7 (sd 0.7) |
-| HMM3 | three regimes (overfits and chatters; dropped) |
-| **HMM2g** | HMM2 behind a gate: the regime model is used only if the change-point search gains at least 9 log-likelihood units; otherwise M3 |
+| M3E_det | M3 plus step events estimated from the same RR (the pipeline's events model) |
+| CP | one rectangular regime [t0, t1] found by grid + Nelder–Mead, amplitudes by GLS |
+| HMM2 | two regimes (reference + one), persistence prior 7 (SD 0.7) |
+| HMM3 | three regimes; it overfitted and switched constantly, so we dropped it |
+| **HMM2g** | HMM2 behind the gate (9 log-likelihood units) |
 
-Tuning (`run_tune2.R`, `run_sim2.R`): gate 9, persistence prior 7 with sd 0.7 was the best compromise across simulations and PRCP. Stricter priors (9, 11) lost the real transitions; looser ones chatter.
+**Tuning** (`run_tune2.R`, `run_sim2.R`): a gate of 9 and a persistence prior of 7 (SD 0.7) were the best compromise across simulations and PRCP. Stricter priors (9, 11) lost the real transitions; looser ones switched constantly.
 
-## Results
-
-Simulations (`_out/sim.rds`, `_out/tune2_sim.rds`; 40-60 per scenario, truth known). RMSE of the filtered states relative to M3 (negative is better), gated HMM2:
+**Simulations** (40–60 per scenario, truth known). RMSE of the filtered states relative to M3 (negative is better), gated HMM2:
 
 | Scenario | Vagal | Sympathetic | Onsets found (true) |
 |---|---|---|---|
-| One regime | -45% | -24% | 1.02 (1) |
-| Two regimes | -28% | -20% | 1.81 (2) |
-| Exercise-like step | +4% | -29% | 1.03 (1) |
+| One regime | −45% | −24% | 1.02 (1) |
+| Two regimes | −28% | −20% | 1.81 (2) |
+| Exercise-like step | +4% | −29% | 1.03 (1) |
 | Rest (no regime) | 0% (gate closed) | 0% | 0 |
 
-Without the gate, rest worsens (vagal +55%, sympathetic +54%) because the model finds regimes in noise; the gate removes it (0% gate opening in simulated rest). In the exercise-like step, M3E_det (which has the true step structure) is better than HMM2 in vagal RMSE (-23% vs +4%).
+- **The gate is needed.** Without it the model finds regimes in noise at rest, and the vagal and sympathetic RMSE rise by 55% and 54%. The gate stayed closed in every simulated rest recording.
+- **The exercise-like step favours the events model.** M3E_det, which has the true step structure, beat HMM2 on the vagal drive (−23% against +4%).
 
-Real data (150 recordings; `_out/real.rds`, `analyze_real.R`), HMM2g unless stated:
+**Real data** (150 recordings; `run_real.R`, `analyze_real.R`), HMM2g:
 
-| Dataset | Gate opens | KS pass % (M3 -> HMM2g) | PACF violations | tau_p median (M3 -> HMM2g) | dLL vs M3 (median) |
+| Dataset | Gate opens | KS pass (M3 → HMM2g) | PACF violations | τ_p median (M3 → HMM2g) | ΔLL vs M3 (median) |
 |---|---|---|---|---|---|
-| Exercise (100) | 100% | 13 -> 25 | 14.1 -> 9.7 | 16.5 -> 5.3 s | +71.5 |
-| PRCP (10) | 90% | 20 -> 0 | 14.1 -> 11.3 | 7.1 -> 3.4 s | +75 |
-| Fantasia (40) | 20% | 60 -> 60 | 6.8 -> 6.7 | 3.9 -> 3.9 s | 0 |
+| Exercise (100) | 100% | 13% → 25% | 14.1 → 9.7 | 16.5 → 5.3 s | +71.5 |
+| PRCP (10) | 90% | 20% → 0% | 14.1 → 11.3 | 7.1 → 3.4 s | +75 |
+| Fantasia (40) | 20% | 60% → 60% | 6.8 → 6.7 | 3.9 → 3.9 s | 0 |
 
-- KS in PRCP gets worse (20% to 0% of 10 recordings) even though dLL and PACF improve; with 10 recordings this is weak evidence either way.
-- Realism (exercise, rest-to-end change): vagal faster than sympathetic in 93% of recordings (M3 98%, M3E_det 94%), expected signs in 94% (M3 98%, M3E_det 75%). The M3 split is preserved better than by M3E_det or CP.
-- Held-out forward score (fit first 70%, score last 30%), HMM2 minus M3 in nats per beat: exercise -0.106 (better in 49%), PRCP +0.019 (better in 90%), Fantasia ~0.
-- PRCP annotated tilt changes: HMM2 finds 21% of onsets and 19% of all annotated changes within 30 s, with 71 detections of which 48 have no annotation nearby; M3E_det finds 50% / 28% with 50 detections. CP finds 5%.
+- **KS in PRCP:** it fell from 20% to 0% while likelihood and PACF improved. With 10 recordings this is weak evidence either way.
+- **Realism** (exercise, change from rest to end):
+  - the vagal drive is faster than the sympathetic one in 93% of recordings (M3 98%, M3E_det 94%);
+  - the expected signs hold in 94% (M3 98%, M3E_det 75%).
+- **Held-out score** (fit on the first 70%, score the last 30%; HMM2 minus M3, nats per beat):
+  - exercise −0.106 (better in 49% of recordings);
+  - PRCP +0.019 (better in 90%);
+  - Fantasia about 0.
+- **PRCP annotated tilts:**
+  - HMM2 finds 21% of onsets and 19% of all annotated changes within 30 s. Of its 71 detections, 48 have no annotation nearby.
+  - M3E_det finds 50% and 28%, with 50 detections.
+  - CP finds 5%.
 
-Figure: `_out/figure.png` (exercise recording and PRCP 12734: heart rate, regime posterior, vagal and sympathetic states under M3 and HMM2). In PRCP the posterior follows the tilt blocks closely; in exercise it follows the ramp and adds some flicker at rest.
+Figure: `_out/figure.png` shows an exercise recording and PRCP 12734 (heart rate, regime posterior, vagal and sympathetic states under M3 and HMM2).
 
-## Verdict
+**Why round 1 was not enough:**
+1. It does not beat the simpler events model when the transition is a single step.
+2. The held-out exercise score was worse than M3 (−0.106 nats/beat), so part of the in-sample gain was fit, not prediction.
+3. The gate opened in 20% of resting Fantasia recordings, and HMM2 detected many PRCP changes that the annotations do not list.
+4. GPB1 is an approximation, and the regime posterior flickers at rest.
+5. It adds a layer (gate, persistence prior, number of regimes) that has to be justified.
 
-**HMM2g is the winner of the regime variants**, and it meets "at least equal to M3" on the criteria that can be checked:
+## Where this leaves the candidates (after round 4)
 
-- State reconstruction: -20% to -45% RMSE in regime scenarios, equal to M3 at rest (by construction of the gate).
-- Informativeness and residual structure: KS and PACF clearly better in exercise, tau_p moves toward its prior (5 s instead of 16 s), dLL +71 with AIC better in 99% of exercise recordings.
-- Realism: vagal-fast, sympathetic-slow ordering and expected signs preserved.
+| Use | Best model |
+|---|---|
+| Online or forward prediction, event timing | HMMr (reciprocity prior, gate, online regime inference) |
+| Retrospective states with calibrated intervals | HYB (smoothed regime episodes fed to the events model); best KS and calibration, worse held-out score |
+| Exercise recordings where the pipeline's profile detector applies | M3E_det (−30% vagal RMSE in exercise-like simulations) |
+| Size of a state change during a manoeuvre, as a person-level index | **M3**: as reliable as or more reliable than any regime model |
 
-It is **not** a candidate for production yet:
+## What this does and does not show
 
-1. It does not beat the simpler M3E_det where the transition is a single step (exercise simulation, PRCP timing).
-2. Held-out forward prediction in exercise is worse than M3 (-0.106 nats/beat), so part of the in-sample gain is fit, not prediction.
-3. The gate opens in 20% of Fantasia recordings, none in simulated rest; the HMM detects many changes that the PRCP annotations do not list (they may be real, but they cannot be validated).
-4. GPB1 is an approximation; the regime posterior chatters at rest in exercise.
-5. Another layer (gate, persistence prior, K) means more to defend to reviewers.
+- **It shows** that M3's inflated τ_p and autocorrelated residuals in perturbation protocols come largely from treating level switches as noise. Regimes, or known events, fix much of that.
+- **It shows** that a better in-sample fit and better residuals did not translate into better held-out prediction or more reliable person-level indices. Those are the properties the paper relies on.
+- **It does not show** that the detected regimes are physiological states. The only independent timing reference was the PRCP annotations, 10 people.
 
-## Round 2
+## Reproducing it (round 1)
 
-See `v2/README.md`: reciprocity prior (no regime may push both drives the same way), smoothed regime probabilities and an oscillator variant. The recommended model is now the reciprocity-prior HMM with gate (better than M3 or equal in nearly every criterion, with the exceptions listed there).
+```bash
+Rscript experiments/regimes/run_sim.R
+Rscript experiments/regimes/run_sim2.R
+Rscript experiments/regimes/run_tune2.R
+Rscript experiments/regimes/run_real.R 7 9    # <persistence prior> <gate>
+Rscript experiments/regimes/analyze_real.R
+Rscript experiments/regimes/figure.R
+```
 
-## Next steps if pursued
-
-- Replace GPB1 with a proper smoother over regimes (or an exact two-regime forward-backward on a discretised drive) and check chatter at rest.
-- Held-out evaluation of the regime model with parameters fitted on the whole of a different recording (population `mu`), which is what the hierarchical idea needs.
-- Compare against ground-truth transitions in a dataset with known autonomic manoeuvres (more than the 10 PRCP recordings).
-
-## Files
-
-`reg_filter.cpp`, `lib.R` (engine, fitting, change-point search, simulation); `run_sim.R`, `run_sim2.R`, `run_tune2.R` (simulations and tuning); `run_real.R <stay_prior> <gate>` and `analyze_real.R` (real data); `figure.R`; outputs in `_out/`.
+Outputs go in `_out/`. Rounds 2–4 have their own instructions in `v2/` and `v3/`.
