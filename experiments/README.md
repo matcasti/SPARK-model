@@ -131,6 +131,8 @@ SPARK reconstructs two latent autonomic "drives" from a single series of RR inte
 | [`xs_level`](xs_level/README.md) | Can the slow drive follow sympathetic level without absorbing vagal changes? | Not from RR alone; V2AT closest (external respiratory gain) | line closed; V2AT is future work |
 | [`closed_form`](closed_form/README.md) | Can the split be solved in closed form? | No; spontaneous respiratory amplitude couples the wrong way within records | not adopted |
 | [`resp_input`](resp_input/README.md) | Does measured respiration as an input improve M3? | Yes, strongly (held-out +0.19 to +0.26 nats/beat; respiratory gain a strong vagal index) | basis for a follow-up paper |
+| [`asym`](asym/README.md) | Is an asymmetric model (level state + amplitude state; six observation models) better than M3? | No: predicts better (+0.03 to +0.19 nats/beat, confirmed), readouts not better; the gain is a time-varying fast amplitude, which M3V (M3 + that state) matches | reviewer material; M3V candidate for revision |
+| [`physobs`](physobs/README.md) | Do physiologically motivated observation models (vagal threshold, phase response, asymmetric kinetics, multiplicative antagonism, baroreflex loop, vagal shot noise) beat M3? | No; none reaches the lowest of three tiers; the atropine split is unchanged; real data prefer the vagal effect on the period | reviewer material |
 
 ## What the experiments say as a whole
 
