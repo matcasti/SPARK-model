@@ -137,6 +137,7 @@ SPARK reconstructs two latent autonomic "drives" from a single series of RR inte
 | [`robust_fit`](robust_fit/README.md) | Does an estimator more robust than MAP improve τ? | A two-stage block likelihood removes most of the respiratory bias of τ_p, but misses one criterion; nothing improves τ_s | not adopted; candidate sensitivity analysis (Fantasia pending) |
 | [`candidates`](candidates/README.md) | Which is best, production or ten candidates, on a points rubric? | M3 + gated respiratory oscillator + adaptive noise scale (64 of 100; production 50); less repeatable τ_p | post hoc ranking; to be confirmed in Fantasia |
 | [`variants`](variants/README.md) | Can the winner of `candidates` score higher? | Slightly: finer respiratory frequency, adaptive scale in the predictions only, and recalibrated predictions (69.4 of 100; winner 66.7; production 50) | confirmed on new recordings of the same cohort; to be confirmed in Fantasia |
+| [`fast`](fast/README.md) | Can the best model of `variants` run much faster without losing anything? | Yes: the same estimates about 14 times faster (31 ms per recording), at a constant cost per beat; a live version updates in 0.4 ms per beat | implementation to use if *combined* is taken further |
 
 ## What the experiments say as a whole
 
