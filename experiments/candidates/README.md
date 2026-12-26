@@ -44,7 +44,7 @@ There were no criteria before the runs. The items, their weights and the size of
 | Physiology (5) | in exercise vagal tone falls, sympathetic rises, and vagal goes first |
 | Simplicity (5) | parameters (3), time (2) |
 
-`score.R` holds the size of a point for each item.
+`rubric.R` holds the size of a point for each item.
 
 ## What we found
 
@@ -114,7 +114,7 @@ M3's posterior can then have several modes. We searched 360 simulated windows wi
 
 ## What this does and does not show
 
-- **It ranks, it does not confirm.** The rubric was written after seeing results. A fair confirmation would fix it and use new recordings.
+- **It ranks, it does not confirm.** The rubric was written after seeing results. A fair confirmation would fix it and use new recordings. [`variants`](../variants/README.md) later did that with this rubric unchanged: the winner scored 66.7, against 50 for production.
 - **It does not overturn the earlier experiments.** The oscillator failed rules on repeatability and calibration; here those same costs count, but they do not veto.
 - **The real recordings are from one cohort, during exercise.** Fantasia, PRCP and the pharmacological blockade were not available on the machine used. Fantasia matters most: it is at rest, where respiration matters, and it allows a proper test–retest.
 - **The adaptive scale is not a likelihood.** It rescales the noise after a first pass. It repairs calibration, not mechanism (`m3plus`).

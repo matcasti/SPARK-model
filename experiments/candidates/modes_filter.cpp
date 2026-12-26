@@ -49,12 +49,12 @@ static void add_oscillator(M5& F, M5& Q, double alpha, double omega, double h, d
   Q(4, 4) += s2 / std::norm(lambda) * (base - 2.0 * g.real() + h) / 2;
 }
 
-//' @param rr, gate, scale  RR (s), artifact multiplier and process-noise factor of each beat
+//' @param rr, gate, scale  RR (s), artifact multiplier and process-noise factors of each beat (columns: vagal drive and oscillator, sympathetic drive)
 //' @param par              kp, ks, lp, lR, sig2, nu0, and the oscillator's alpha, omega, lo (lo = 0: none)
 //' @param amp, target      the modes
 //' @param transition       G x G x U array of transition matrices; `which` (from 1) picks the one of each beat
 // [[Rcpp::export]]
-List modes_filter(NumericVector rr, NumericVector gate, NumericVector scale, NumericVector par, NumericVector amp, NumericMatrix target,
+List modes_filter(NumericVector rr, NumericVector gate, NumericMatrix scale, NumericVector par, NumericVector amp, NumericMatrix target,
                   NumericVector transition, IntegerVector which, NumericVector initial, double lik_gate_max, bool full) {
   const int N = rr.size(), G = amp.size();
   const double kp = par[0], ks = par[1], sig2 = par[4], nu0 = par[5], Vp = par[2] * sig2, Vs = sig2, lR = par[3] * sig2;
@@ -66,7 +66,7 @@ List modes_filter(NumericVector rr, NumericVector gate, NumericVector scale, Num
   for (int j = 0; j < G; ++j) { P[j](0, 0) = amp[j] * Vp; P[j](1, 1) = Vs; P[j](2, 2) = P[j](3, 3) = amp[j] * Vo; }
 
   double LL = 0;
-  NumericVector logdens(N), pit(N), x_p(N), x_s(N), v_p(N), v_s(N);
+  NumericVector logdens(N), pit(N), error(N), x_p(N), x_s(N), v_p(N), v_s(N);
   for (int k = 0; k < N; ++k) {
     const double h = rr[k], y = 1.0 - nu0 * h, noise = std::min(lR * gate[k], 1e12) * h;
     const double* T = &transition[(size_t)(which[k] - 1) * G * G];   // column-major: T[i + G j] = P(i -> j)
@@ -84,15 +84,15 @@ List modes_filter(NumericVector rr, NumericVector gate, NumericVector scale, Num
     }
 
     // Moments of the beat: slow part and fast part of the noise
-    const Drive p = drive_moments(kp, h, Vp * scale[k]), s = drive_moments(ks, h, Vs * scale[k]);
+    const Drive p = drive_moments(kp, h, Vp * scale(k, 0)), s = drive_moments(ks, h, Vs * scale(k, 1));
     M5 F = M5::Zero(), Q_fast = M5::Zero(), Q_slow = M5::Zero();
     F(0, 0) = p.decay; F(4, 0) = -p.phi; F(1, 1) = s.decay; F(4, 1) = s.phi;
     Q_fast(0, 0) = p.q_state; Q_fast(0, 4) = Q_fast(4, 0) = -p.q_cross; Q_fast(4, 4) = p.q_integral;
     Q_slow(1, 1) = s.q_state; Q_slow(1, 4) = Q_slow(4, 1) = s.q_cross;  Q_slow(4, 4) = s.q_integral;
-    if (oscillator) add_oscillator(F, Q_fast, alpha, omega, h, Vo * scale[k]);
+    if (oscillator) add_oscillator(F, Q_fast, alpha, omega, h, Vo * scale(k, 0));
 
     // Prediction and update of each mode
-    double rate = 0, best = R_NegInf, below = 0;
+    double rate = 0, best = R_NegInf, below = 0, mean = 0, square = 0;
     for (int j = 0; j < G; ++j) {
       V5 a = F * m0[j];
       a(0) += (1.0 - p.decay) * target(j, 0); a(1) += (1.0 - s.decay) * target(j, 1);
@@ -104,6 +104,7 @@ List modes_filter(NumericVector rr, NumericVector gate, NumericVector scale, Num
       loglik[j] = std::log(std::max(prior[j], 1e-300)) - 0.5 * (std::log(2.0 * M_PI * S) + v * v / S);
       best = std::max(best, loglik[j]);
       rate += prior[j] * (nu0 - a(0) - a(2) + a(1));
+      mean += prior[j] * a(4); square += prior[j] * (S + a(4) * a(4));
       below += prior[j] * R::pnorm(v / std::sqrt(A(4, 4) + lR * h), 0, 1, 1, 0);
     }
     double sum = 0; for (int j = 0; j < G; ++j) sum += std::exp(loglik[j] - best);
@@ -114,6 +115,7 @@ List modes_filter(NumericVector rr, NumericVector gate, NumericVector scale, Num
 
     // Density of the RR interval itself: the phase density times the predicted rate at the end of the beat
     logdens[k] = beat + std::log(std::max(rate, 0.05)); pit[k] = 1.0 - below;
+    error[k] = (y - mean) / std::sqrt(square - mean * mean);
     double mp = 0, ms = 0, mp2 = 0, ms2 = 0;
     for (int j = 0; j < G; ++j) {
       const double xv = m[j](0) + m[j](2), xs = m[j](1);
@@ -123,5 +125,5 @@ List modes_filter(NumericVector rr, NumericVector gate, NumericVector scale, Num
     x_p[k] = mp; x_s[k] = ms; v_p[k] = std::max(mp2 - mp * mp, 0.0); v_s[k] = std::max(ms2 - ms * ms, 0.0);
   }
   if (!full) return List::create(_["LL"] = LL);
-  return List::create(_["LL"] = LL, _["logdens"] = logdens, _["pit"] = pit, _["x_p"] = x_p, _["x_s"] = x_s, _["v_p"] = v_p, _["v_s"] = v_s);
+  return List::create(_["LL"] = LL, _["logdens"] = logdens, _["pit"] = pit, _["error"] = error, _["x_p"] = x_p, _["x_s"] = x_s, _["v_p"] = v_p, _["v_s"] = v_s);
 }

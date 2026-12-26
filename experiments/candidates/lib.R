@@ -70,6 +70,12 @@ modes_of <- function(theta, sh, rr) {
   } else list(amp = 1, target = matrix(0, 1, 2), initial = 1, transition = 1, which = rep(1L, length(rr)))
 }
 
+#' Noise factor of each beat, for the vagal and the sympathetic drive.
+noise_scale <- function(z, gate, sh, control) {
+  scale <- adaptive_scale(z, gate, HALF_LIFE, control$diag_gate_max)
+  cbind(scale, scale)
+}
+
 run_filter <- function(theta, sh, series, rr = series$dy, gate = gate_multiplier(rr, series$control), full = FALSE) {
   lp <- if (is.null(sh$lp)) series$priors$energy_ratio else sh$lp
   oscillator <- if (is.null(sh$omega)) c(0, 0, 0) else c(exp(theta[["ln_damping"]]), sh$omega, exp(theta[["ln_power"]]))
@@ -77,10 +83,10 @@ run_filter <- function(theta, sh, series, rr = series$dy, gate = gate_multiplier
   modes <- modes_of(theta, sh, rr)
   pass <- function(scale, full) modes_filter(rr, gate, scale, par, modes$amp, modes$target, modes$transition, modes$which, modes$initial,
                                              series$control$lik_gate_max, full)
-  scale <- rep(1, length(rr))
+  scale <- matrix(1, length(rr), 2)
   if (sh$adaptive) {                                                  # noise scale of each beat from the errors of the previous beats
     z <- qnorm(pmin(pmax(pass(scale, TRUE)$pit, 1e-12), 1 - 1e-12))
-    scale <- adaptive_scale(z, gate, HALF_LIFE, series$control$diag_gate_max)
+    scale <- noise_scale(z, gate, sh, series$control)
   }
   pass(scale, full)
 }
