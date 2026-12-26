@@ -48,11 +48,14 @@ covariances <- function(info) {
 
 
 # ---- Estimators ---------------------------------------------------------------------------------------------------
-#' Production: maximum a posteriori, beat by beat.
+#' Production: maximum a posteriori, beat by beat, with the optimizer of the pipeline. (From the same starts, `minimize`, which uses exact
+#' gradients, sometimes stops at a worse optimum when respiration is marked.)
 fit_map <- function(series) {
-  P <- make_problem(series); best <- minimize(P)
-  info <- information(P, best$par)
-  list(z = best$par, P = P, info = info, cov = covariances(info))
+  P <- make_problem(series); spec <- model_spec("M3")
+  par <- unpack_theta(optimize_spec(series, spec)$par, spec, series$priors$energy_ratio)
+  z <- unname(.whitened_map(series$priors)$from(c(ks = par$ks, kp = par$kp, lR = par$lR)))
+  info <- information(P, z)
+  list(z = z, P = P, info = info, cov = covariances(info))
 }
 
 #' Block likelihood: only the times of every m-th beat are predicted, averaged over the m possible starting beats.

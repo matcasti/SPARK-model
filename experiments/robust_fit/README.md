@@ -1,6 +1,6 @@
 # Does a more robust estimator than MAP give better time constants?
 
-> **Short answer.** One does, for one problem. Estimating the time constants from groups of beats about one breath long, and the beat-to-beat noise afterwards (*two-stage*), removes most of the bias that respiration causes in τ_p (mean error 0.82 to 0.16 in ln units), and predicts unseen beats as well as MAP. It costs precision when the model is right and τ_p is unusual, and it narrowly misses one of our criteria, so it does not replace MAP. It is a good sensitivity analysis for τ_p. Nothing improves τ_s, and no interval is honest when the model is wrong.
+> **Short answer.** One does, for one problem. Estimating the time constants from groups of beats about one breath long, and the beat-to-beat noise afterwards (*two-stage*), removes most of the bias that respiration causes in τ_p (mean error 0.75 to 0.16 in ln units), and predicts unseen beats as well as MAP. It costs precision when the model is right and τ_p is unusual, and it narrowly misses one of our criteria, so it does not replace MAP. It is a good sensitivity analysis for τ_p. Nothing improves τ_s, and no interval is honest when the model is wrong.
 
 Terms (M3, MAP, x_p, x_s, τ_p, τ_s, λ_P, held-out score, ICC) are explained in [`experiments/README.md`](../README.md#glossary).
 
@@ -58,12 +58,12 @@ Confirmation, 200 new recordings per situation. Mean |ln error| of τ_p / τ_s (
 
 | | right | breathing | amplitude | drift | exercise | artifacts | outside | mean change |
 |---|---|---|---|---|---|---|---|---|
-| production | 0.11 / 0.26 | 0.82 / 0.27 | 0.12 / 0.29 | 0.14 / 0.27 | 1.49 / 0.38 | 0.11 / 0.27 | 0.54 / 1.16 | |
-| two-stage, blocks | 0.13 / 0.26 | **0.16** / 0.27 | 0.14 / 0.29 | 0.15 / 0.27 | 1.05 / 0.45 | 0.14 / 0.27 | 0.63 / 1.16 | −13.7% [−15.5, −12.1] |
-| tempered | 0.11 / 0.26 | 0.72 / 0.27 | 0.12 / 0.29 | 0.14 / 0.27 | 1.08 / 0.42 | 0.12 / 0.27 | 0.55 / 1.16 | −7.4% [−8.3, −6.4] |
-| prior (no data) | 0.17 / 0.27 | 0.18 / 0.27 | 0.17 / 0.28 | 0.17 / 0.28 | 0.18 / 0.27 | 0.19 / 0.27 | 0.95 / 1.33 | −20.4% [−23.9, −17.1] |
+| production | 0.11 / 0.26 | 0.75 / 0.27 | 0.12 / 0.29 | 0.14 / 0.27 | 1.49 / 0.38 | 0.11 / 0.27 | 0.54 / 1.16 | |
+| two-stage, blocks | 0.13 / 0.26 | **0.16** / 0.27 | 0.14 / 0.29 | 0.15 / 0.27 | 1.05 / 0.45 | 0.14 / 0.27 | 0.63 / 1.16 | −12.8% [−14.4, −11.2] |
+| tempered | 0.11 / 0.26 | 0.68 / 0.27 | 0.12 / 0.29 | 0.14 / 0.27 | 1.08 / 0.42 | 0.12 / 0.27 | 0.55 / 1.16 | −6.9% [−7.8, −6.1] |
+| prior (no data) | 0.17 / 0.27 | 0.18 / 0.27 | 0.17 / 0.28 | 0.17 / 0.28 | 0.18 / 0.27 | 0.19 / 0.27 | 0.95 / 1.33 | −19.6% [−23.0, −16.1] |
 
-- **Respiration is what blocks fix.** Under breathing, production puts τ_p at less than half its true value (mean bias −0.78 in ln units); blocks bring the bias to −0.05. In the other situations blocks are slightly worse, except exercise.
+- **Respiration is what blocks fix.** Under breathing, production puts τ_p at half its true value (mean bias −0.69 in ln units); blocks bring the bias to −0.05. In the other situations blocks are slightly worse, except exercise.
 - **The gain in exercise is not learning.** There the correlation between estimated and true τ_p is 0.00 for blocks (0.29 for production): the estimate is still about three times too long, only less so.
 - **Rule 1 alone is weak evidence.** The prior, which ignores the data, passes it, because the true values of six situations lie inside the prior. It fails rule 2.
 - **τ_s does not improve with anything.** No estimator beats the prior's error by more than 0.02 when the truth lies inside the prior. This is the same limit that `conditioning` found.
@@ -72,7 +72,7 @@ Confirmation, 200 new recordings per situation. Mean |ln error| of τ_p / τ_s (
 
 | Mean error of ln τ_p (correlation with the truth) | model right | breathing |
 |---|---|---|
-| production | **0.28 (0.95)** | 0.81 (0.44) |
+| production | **0.28 (0.95)** | 0.78 (0.45) |
 | two-stage, blocks | 0.42 (0.79) | **0.45 (0.69)** |
 | prior | 0.52 (0) | 0.54 (0) |
 
@@ -96,9 +96,9 @@ Median τ_p is 16.8 s with production and 15.5 s with two-stage, both far above 
 
 | | 1. error −10% | 2. no situation >10% worse | 3. states | 4. held-out | 4. artifacts |
 |---|---|---|---|---|---|
-| two-stage | yes (−13.7%) | yes (+6.4%) | yes (x_p +1.7%) | yes | **no, narrowly** (τ_p 0.342 against 0.335; difference +0.007 [−0.008, +0.028]) |
-| blocks | yes | yes | **no** (x_p +2.2%) | **no** | **no, narrowly** |
-| tempered | **no** (−7.4%) | yes | yes | **no** | yes |
+| two-stage | yes (−12.8%) | yes (+6.4%) | yes (x_p +1.3%) | yes | **no, narrowly** (τ_p 0.342 against 0.335; difference +0.007 [−0.008, +0.028]) |
+| blocks | yes | yes | **no** (x_p +2.4% in development, +1.8% in confirmation) | **no** | **no, narrowly** |
+| tempered | **no** (−6.9%) | yes | yes | **no** | yes |
 | bagged (dev only) | **no** (−0.5%) | yes | yes | not run | not run |
 
 **No estimator replaces production.** Two-stage comes closest. The artifact difference is within noise, but the rule was fixed in advance and we do not relax it.
@@ -109,7 +109,7 @@ No interval meets the criterion. The one closest to it is the usual Laplace inte
 
 | Coverage of the 95% interval, τ_p / τ_s | right | breathing | exercise | outside | mean distance from 0.95 | score |
 |---|---|---|---|---|---|---|
-| production | 0.94 / 0.96 | 0.12 / 0.94 | 0.00 / 0.52 | 0.03 / 0.00 | 0.32 | 9.3 |
+| production | 0.94 / 0.96 | 0.17 / 0.94 | 0.00 / 0.52 | 0.03 / 0.00 | 0.32 | 9.1 |
 | two-stage | 0.94 / 0.95 | 0.86 / 0.92 | 0.00 / 0.44 | 0.01 / 0.00 | 0.26 | 6.3 |
 
 The sandwich interval is the worst (with production it covers τ_s 17–41% of the time in the six situations inside the prior), because it measures only what the data say, and about τ_s they say little. When the bias is large no interval of this kind can help: it is centred on the wrong value.
@@ -120,8 +120,9 @@ The sandwich interval is the worst (with production it covers τ_s 17–41% of t
 
 - **It shows** that part of the bias of τ_p is due to scoring the model one beat ahead, and that scoring it over a breath removes most of it without changing the model.
 - **It does not show** that two-stage is better on real resting recordings, which is where respiration matters. That needs Fantasia (test–retest between windows, `real.R fantasia`), not available on the machine used. PRCP and the blockade data were not run either.
-- **Block length matters.** In development, 8 s gave a larger gain (−22%) but was 16% worse in one situation; 2 s gave −11% and distorted x_p under breathing (+58%). We fixed 4 s beforehand and did not tune it.
+- **Block length matters.** In development, 8 s gave a larger gain (−22%) but was 16% worse in one situation; 2 s gave −11% and distorted x_p under breathing (+56%). We fixed 4 s beforehand and did not tune it.
 - **The simulated respiration is a simple oscillation.** Real breathing varies in rate and depth.
+- **Correction (same day, 2026-12-26).** *Production* was first fitted here with exact gradients, which in some recordings with marked respiration stop at a worse optimum than the pipeline's own optimizer. `fit_map()` now uses the pipeline's, and every table comes from the repeated runs. The error of production under breathing was 0.82 and is 0.75. The real recordings and every verdict are unchanged.
 - **The wavelet package was a stand-in** with practically the same anchor (see [`optimizers`](../optimizers/README.md#what-this-does-and-does-not-show)).
 
 **What adoption would mean:** nothing in the engine. The candidate use is a sensitivity analysis: refit τ_p with two-stage on the resting recordings and report whether the paper's comparisons hold. The Fantasia run should come first.
