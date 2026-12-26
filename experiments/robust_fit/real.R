@@ -9,7 +9,7 @@ out <- "experiments/robust_fit/_out"; ensure_dir(out); options(width = 200)
 D <- load_dataset(dataset, cfg)
 WINDOWS <- list(first = 600, second = 1200)                          # start (s) of the two Fantasia windows
 
-estimates <- function(rr) { series <- prepare_series(rr); list(series = series, fits = fit_all(series)) }
+estimates <- function(rr) { series <- prepare_series(rr); list(series = series, fits = fit_all(series, bagging = FALSE)) }
 ln_tau <- function(e) unique(tau_table(e$fits, e$series$priors)[, .(estimator, tau, estimate)])
 
 run_one <- function(id) {
@@ -40,7 +40,8 @@ X <- readRDS(file)
 # ---- Prediction of the last 30% -----------------------------------------------------------------------------------
 cat(sprintf("\n[%s] Held-out gain over production (nats per prediction, mean and 95%% bootstrap interval)\n", dataset))
 H <- merge(X$heldout, X$heldout[estimator == "production", .(id, b0 = next_beat, k0 = next_block)], by = "id")[estimator != "production"]
-show_ci <- function(x) sprintf("%+.4f [%+.4f, %+.4f]", boot_ci(x)[1], boot_ci(x)[2], boot_ci(x)[3])
+set.seed(1)
+show_ci <- function(x) do.call(sprintf, c("%+.4f [%+.4f, %+.4f]", as.list(c(mean(x), quantile(replicate(2000, mean(sample(x, replace = TRUE))), c(0.025, 0.975))))))
 print(H[, .(next_beat = show_ci(next_beat - b0), next_block = show_ci(next_block - k0)), by = estimator])
 
 # ---- Stability ------------------------------------------------------------------------------------------------------

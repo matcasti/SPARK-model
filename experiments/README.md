@@ -133,6 +133,8 @@ SPARK reconstructs two latent autonomic "drives" from a single series of RR inte
 | [`resp_input`](resp_input/README.md) | Does measured respiration as an input improve M3? | Yes, strongly (held-out +0.19 to +0.26 nats/beat; respiratory gain a strong vagal index) | basis for a follow-up paper |
 | [`asym`](asym/README.md) | Is an asymmetric model (level state + amplitude state; six observation models) better than M3? | No: predicts better (+0.03 to +0.19 nats/beat, confirmed), readouts not better; the gain is a time-varying fast amplitude, which M3V (M3 + that state) matches | reviewer material; M3V candidate for revision |
 | [`physobs`](physobs/README.md) | Do physiologically motivated observation models (vagal threshold, phase response, asymmetric kinetics, multiplicative antagonism, baroreflex loop, vagal shot noise) beat M3? | No; none reaches the lowest of three tiers; the atropine split is unchanged; real data prefer the vagal effect on the period | reviewer material |
+| [`optimizers`](optimizers/README.md) | Is the M3 optimum the global one; can a better optimizer find it? | Yes, in 402/403 recordings; an exact-gradient trust region gives the same estimates about 4 times faster | production confirmed; faster search available |
+| [`robust_fit`](robust_fit/README.md) | Does an estimator more robust than MAP improve τ? | A two-stage block likelihood removes most of the respiratory bias of τ_p, but misses one criterion; nothing improves τ_s | not adopted; candidate sensitivity analysis (Fantasia pending) |
 
 ## What the experiments say as a whole
 

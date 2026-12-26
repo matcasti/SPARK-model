@@ -1,7 +1,7 @@
 # ==============================================================================
 # experiments/robust_fit/lib.R -- EXPERIMENTAL (not part of the pipeline or the manuscript).
 #
-#   fit_map(), fit_blocks(), fit_tempered(), fit_bagged()     the estimators: each returns z and its covariance(s)
+#   fit_map(), fit_blocks(), fit_two_stage(), fit_tempered(), fit_bagged()   the estimators: z and its covariance(s)
 #   simulate_scenario()                                       seven situations, one where the model is right
 #   heldout_scores(), add_artifacts()                         checks that need no truth (real recordings)
 #
@@ -62,6 +62,14 @@ fit_blocks <- function(series, seconds = BLOCK_S) {
   list(z = best$par, cov = covariances(information(P, best$par)))
 }
 
+#' Two stages (added after the development run): the time constants from the block likelihood; then, with those fixed, the
+#' beat-to-beat noise lambda_R from the production objective, which is the one that sees single beats.
+fit_two_stage <- function(series, blocks) {
+  P <- make_problem(series)
+  noise <- optimize(function(ln_lR) P$f(c(blocks$z[1:2], ln_lR)), log(c(1e-7, 30)))$minimum
+  list(z = c(blocks$z[1:2], noise), cov = blocks$cov["laplace"])
+}
+
 #' Tempered likelihood: LL^w with w = trace(H) / trace(J), at most 1. When the model is right H = J and w = 1.
 fit_tempered <- function(series, map) {
   scale <- c(1, 1, 2 * series$priors$sigma_log_jit)^2                # z3 in units of its prior SD, like z1 and z2
@@ -86,10 +94,13 @@ fit_bagged <- function(series, map, n = N_BAG) {
 #' No data at all: the mode of the time-constant priors. An estimator that cannot beat it adds nothing.
 fit_prior <- function(series, map) list(z = c(0, 0, map$z[3]), cov = list(prior = diag(c(1, 1, map$cov$laplace[3, 3]))))
 
-fit_all <- function(series) {
-  map <- fit_map(series)
-  list(production = map, blocks = fit_blocks(series), tempered = fit_tempered(series, map),
-       bagged = fit_bagged(series, map), prior = fit_prior(series, map))
+#' All estimators. `bagging = FALSE` leaves out the slowest one, which the development run ruled out.
+fit_all <- function(series, bagging = TRUE) {
+  map <- fit_map(series); blocks <- fit_blocks(series)
+  fits <- list(production = map, blocks = blocks, `two-stage` = fit_two_stage(series, blocks),
+               tempered = fit_tempered(series, map), prior = fit_prior(series, map))
+  if (bagging) fits$bagged <- fit_bagged(series, map)
+  fits
 }
 
 #' One row per estimator and covariance: ln tau and its 95% interval.
@@ -136,14 +147,14 @@ add_artifacts <- function(x, ectopic = 0.01, missed = 0.005) {
 #' One recording: `data` (rr, x_p, x_s at the beats) and the true ln tau.
 simulate_scenario <- function(scenario, seed, duration_s = 600) {
   set.seed(seed)
-  outside <- scenario == "outside"
-  tau_p <- if (outside) log_uniform(8, 15) else log_uniform(3, 6)
+  outside <- scenario == "outside"; wide <- grepl(" wide$", scenario)   # "wide": true tau_p from half to twice the prior interval
+  tau_p <- if (outside) log_uniform(8, 15) else if (wide) log_uniform(1.5, 12) else log_uniform(3, 6)
   tau_s <- if (outside) log_uniform(30, 70) else log_uniform(100, 300)
   lp <- log_uniform(1, 4); sig2 <- log_uniform(2.5e-4, 1.4e-3); lR <- log_uniform(0.005, 0.05); nu0 <- runif(1, 1.0, 1.3)
   noise_seed <- sample.int(1e8, 1)
   core <- function(...) simulate_rr(duration_s, nu0 = nu0, kp = 1 / tau_p, ks = 1 / tau_s, sig2 = sig2, lR = lR, seed = noise_seed, ...)
 
-  data <- switch(scenario,
+  data <- switch(sub(" wide$", "", scenario),
     right = , outside = core(lp = lp),
     artifacts = add_artifacts(core(lp = lp)[, .(rr, x_p, x_s)]),
     breathing = {                                                     # respiratory oscillation in the vagal drive

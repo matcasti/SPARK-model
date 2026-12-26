@@ -1,15 +1,17 @@
 # ==============================================================================
 # experiments/robust_fit/sim.R -- EXPERIMENTAL. The estimators on simulated recordings with known time constants (README.md).
-#   Rscript experiments/robust_fit/sim.R dev|conf       100 / 200 recordings per situation, 1-3 min on 3 cores
+#   Rscript experiments/robust_fit/sim.R dev|conf       100 / 200 recordings per situation, 2-3 min on 3 cores
+#   Rscript experiments/robust_fit/sim.R wide           true tau_p far beyond the prior: does an estimator learn, or only shrink?
 # ==============================================================================
 phase <- c(commandArgs(TRUE), "dev")[1]
 source("analysis/00_setup.R"); source("experiments/robust_fit/lib.R")
 out <- "experiments/robust_fit/_out"; ensure_dir(out)
 n_per_scenario <- if (phase == "dev") 100L else 200L
+if (phase == "wide") SCENARIOS <- c("right wide", "breathing wide")
 
 run_one <- function(scenario, i) {
   x <- simulate_scenario(scenario, id_seed(paste("robust_fit", phase, scenario, i), cfg$seed))
-  series <- prepare_series(x$data$rr); fits <- fit_all(series)
+  series <- prepare_series(x$data$rr); fits <- fit_all(series, bagging = phase == "dev")
   if (phase == "dev") for (s in c(2, 8)) fits[[sprintf("blocks %g s", s)]] <- fit_blocks(series, s)
 
   tau <- tau_table(fits, series$priors)[, truth := x$ln_tau[tau]]
@@ -45,6 +47,10 @@ print(data.table(estimator = others, change = round(vapply(others, change, numer
                  worst_situation = round(vapply(others, function(e) max(record[, change(.SD, e), by = scenario]$V1), numeric(1)), 1)))
 cat("\nMean bias of ln tau (tau_p / tau_s)\n")
 print(dcast(point[, .(b = mean(bias)), by = .(scenario, estimator, tau)][, .(v = sprintf("%+.2f / %+.2f", b[tau == "tau_p"], b[tau == "tau_s"])), by = .(scenario, estimator)],
+            estimator ~ factor(scenario, SCENARIOS), value.var = "v"))
+cat("\nCorrelation of the estimate with the truth (tau_p / tau_s)\n")
+known <- unique(S$tau[estimator != "prior", .(scenario, i, estimator, tau, estimate, truth)])
+print(dcast(known[, .(r = cor(estimate, truth)), by = .(scenario, estimator, tau)][, .(v = sprintf("%.2f / %.2f", r[tau == "tau_p"], r[tau == "tau_s"])), by = .(scenario, estimator)],
             estimator ~ factor(scenario, SCENARIOS), value.var = "v"))
 
 # ---- 2. States ----------------------------------------------------------------------------------------------------

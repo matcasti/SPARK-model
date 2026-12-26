@@ -1,6 +1,6 @@
 # ==============================================================================
 # experiments/optimizers/run.R -- EXPERIMENTAL. The optimizers against an independent search for the global optimum (README.md).
-#   Rscript experiments/optimizers/run.R        about 5 min on 3 cores; results in _out/, summary printed
+#   Rscript experiments/optimizers/run.R        5-10 min on 3 cores; results in _out/, summary printed
 # ==============================================================================
 source("analysis/00_setup.R"); source("experiments/robust_fit/lib.R")
 out <- "experiments/optimizers/_out"; ensure_dir(out)
