@@ -138,6 +138,7 @@ SPARK reconstructs two latent autonomic "drives" from a single series of RR inte
 | [`candidates`](candidates/README.md) | Which is best, production or ten candidates, on a points rubric? | M3 + gated respiratory oscillator + adaptive noise scale (64 of 100; production 50); less repeatable τ_p | post hoc ranking; to be confirmed in Fantasia |
 | [`variants`](variants/README.md) | Can the winner of `candidates` score higher? | Slightly: finer respiratory frequency, adaptive scale in the predictions only, and recalibrated predictions (69.4 of 100; winner 66.7; production 50) | confirmed on new recordings of the same cohort; to be confirmed in Fantasia |
 | [`fast`](fast/README.md) | Can the best model of `variants` run much faster without losing anything? | Yes: the same estimates about 14 times faster (31 ms per recording), at a constant cost per beat; a live version updates in 0.4 ms per beat | implementation to use if *combined* is taken further |
+| [`three_datasets`](three_datasets/README.md) | Does M4 (the fast *combined*) beat M3 in PRCP, Fantasia and exercise, with the same rubric? | Yes in the three: 69.6, 69.4 and 70.1 points against 50. It predicts better and is better calibrated; its time constants are less repeatable and τ_p is 11 to 29% longer | nothing changed in the model or the paper |
 
 ## What the experiments say as a whole
 

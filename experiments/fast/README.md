@@ -85,7 +85,7 @@ Waiting costs nothing in the predictions, but x_s moves a little until the next 
 - **The gain depends on the recording.** With a resolution of 1 ms, distinct RR intervals repeat. When every interval is different, as in our simulations, a beat costs about twice as much.
 - **The times are from one machine.** The ratios should travel better than the milliseconds.
 - **The wavelet has to be checked against the `biwavelet` package.** It could not be installed on the machine used, so both versions ran with a replacement. On the series of the tests, the replacement and `anchor.cpp` give the same V_p/V_s, 0.002% away from the value recorded with the package.
-- **Not tried in Fantasia**, which is not available on the machine used.
+- **Tried in PRCP and Fantasia later**, in [`three_datasets`](../three_datasets/README.md).
 - **The engine and the paper were not changed.**
 
 ## Reproducing it
