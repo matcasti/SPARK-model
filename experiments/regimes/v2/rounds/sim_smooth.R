@@ -1,4 +1,4 @@
-# EXPERIMENTAL (round 2). Smoothing of the regime model: filtered states, GPB1 + RTS, and Kim's regime smoother + soft-input RTS, against M3 filtered and M3 RTS. Run: Rscript experiments/regimes/v2/sim_smooth.R [N]
+# EXPERIMENTAL (round 2). Smoothing of the regime model: filtered states, GPB1 + RTS, and Kim's regime smoother + soft-input RTS, against M3 filtered and M3 RTS. Run: Rscript experiments/regimes/v2/rounds/sim_smooth.R [N]
 args <- commandArgs(TRUE); N <- if (length(args)) as.integer(args[1]) else 24L
 source("analysis/00_setup.R"); source("experiments/regimes/v2/lib2.R"); n_cores <- max(1L, min(5L, cfg$cores - 2L)); f <- function(x, t) sqrt(mean((x - t)^2)) / sd(t)
 one <- function(job) {

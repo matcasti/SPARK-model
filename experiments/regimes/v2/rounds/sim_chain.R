@@ -1,4 +1,4 @@
-# EXPERIMENTAL (round 2). Graded 3-state chain versus the 2-regime HMM and M3 in the simulated scenarios. Run: Rscript experiments/regimes/v2/sim_chain.R [N]
+# EXPERIMENTAL (round 2). Graded 3-state chain versus the 2-regime HMM and M3 in the simulated scenarios. Run: Rscript experiments/regimes/v2/rounds/sim_chain.R [N]
 args <- commandArgs(TRUE); N <- if (length(args)) as.integer(args[1]) else 30L
 source("analysis/00_setup.R"); source("experiments/regimes/v2/lib2.R"); n_cores <- max(1L, min(5L, cfg$cores - 2L))
 score <- function(est, var, truth) c(sqrt(mean((est - truth)^2)) / sd(truth), mean(abs(est - truth) <= 1.96 * sqrt(pmax(var, 0))))

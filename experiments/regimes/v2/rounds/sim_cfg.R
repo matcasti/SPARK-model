@@ -1,4 +1,4 @@
-# EXPERIMENTAL (round 2). Which regularisation helps or hurts state reconstruction? HMM only, scenarios exercise and regime, with the oscillator in the simulation. Run: Rscript experiments/regimes/v2/sim_cfg.R [N]
+# EXPERIMENTAL (round 2). Which regularisation helps or hurts state reconstruction? HMM only, scenarios exercise and regime, with the oscillator in the simulation. Run: Rscript experiments/regimes/v2/rounds/sim_cfg.R [N]
 args <- commandArgs(TRUE); N <- if (length(args)) as.integer(args[1]) else 30L
 source("analysis/00_setup.R"); source("experiments/regimes/v2/lib2.R"); n_cores <- max(1L, min(5L, cfg$cores - 2L))
 CONF <- list(base = list(), mu = list(mu_sd = 0.4, mu_max = 1.5), mu_wide = list(mu_sd = 0.8, mu_max = 3), anc = list(anchor_sd = 0.5), anc_wide = list(anchor_sd = 1.5))

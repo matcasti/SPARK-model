@@ -2,7 +2,7 @@
 # fit on the first 70% of the beats (anchor from that part only), then filter the whole series with the fitted parameters fixed (nu0, sigma^2 included)
 # and average the one-step predictive log-density over the last 30% (beats with the artifact multiplier below the likelihood gate).
 # Variants: base (M3), osc (damped oscillator), het (noise scale rate^-gamma), osc+het. 'robust' is only compared in-sample (its weights use the observation itself).
-# Run from the project root:  Rscript experiments/m3plus/real_yardstick.R [quick]
+# Run from the project root:  Rscript experiments/m3plus/real/real_yardstick.R [quick]
 quick <- length(commandArgs(TRUE)) > 0
 source("analysis/00_setup.R"); source("experiments/m3plus/lib.R")
 n_cores <- max(1L, min(5L, cfg$cores - 2L))

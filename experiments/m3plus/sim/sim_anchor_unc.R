@@ -1,5 +1,5 @@
 # EXPERIMENTAL. Idea 3 (variant): intervals that include the uncertainty of the anchor. lambda_P ~ lognormal(ln anchor, s^2) around the spectral anchor,
-# kinetic parameters at the MAP; smoothed states; mixture of the per-sample Gaussians. Run from the project root:  Rscript experiments/m3plus/sim_anchor_unc.R
+# kinetic parameters at the MAP; smoothed states; mixture of the per-sample Gaussians. Run from the project root:  Rscript experiments/m3plus/sim/sim_anchor_unc.R
 source("analysis/00_setup.R"); source("experiments/m3plus/lib.R")
 n_cores <- max(1L, min(5L, cfg$cores - 2L)); S_VALUES <- c(0.5, 1, 1.5); N_SAMPLES <- 40L
 score <- function(est, var, truth) c(rmse = sqrt(mean((est - truth)^2)) / sd(truth), cover = mean(abs(est - truth) <= 1.96 * sqrt(pmax(var, 0))), width = mean(2 * 1.96 * sqrt(pmax(var, 0))) / sd(truth))

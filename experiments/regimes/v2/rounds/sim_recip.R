@@ -1,4 +1,4 @@
-# EXPERIMENTAL (round 2). Reciprocity prior (hinge penalty on mu_p * mu_s > 0, i.e. both drives moving the rate in opposite directions) versus the agnostic prior; HMM only. Run: Rscript experiments/regimes/v2/sim_recip.R [N]
+# EXPERIMENTAL (round 2). Reciprocity prior (hinge penalty on mu_p * mu_s > 0, i.e. both drives moving the rate in opposite directions) versus the agnostic prior; HMM only. Run: Rscript experiments/regimes/v2/rounds/sim_recip.R [N]
 args <- commandArgs(TRUE); N <- if (length(args)) as.integer(args[1]) else 30L
 source("analysis/00_setup.R"); source("experiments/regimes/v2/lib2.R"); n_cores <- max(1L, min(5L, cfg$cores - 2L)); score <- function(est, truth) sqrt(mean((est - truth)^2)) / sd(truth)
 CONF <- list(agnostic = list(), recip20 = list(recip = 20), recip100 = list(recip = 100))

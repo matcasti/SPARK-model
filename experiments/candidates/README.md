@@ -116,7 +116,7 @@ M3's posterior can then have several modes. We searched 360 simulated windows wi
 
 - **It ranks, it does not confirm.** The rubric was written after seeing results. A fair confirmation would fix it and use new recordings. [`variants`](../variants/README.md) later did that with this rubric unchanged: the winner scored 66.7, against 50 for production.
 - **It does not overturn the earlier experiments.** The oscillator failed rules on repeatability and calibration; here those same costs count, but they do not veto.
-- **The real recordings are from one cohort, during exercise.** Fantasia, PRCP and the pharmacological blockade were not available on the machine used. Fantasia matters most: it is at rest, where respiration matters, and it allows a proper test–retest.
+- **The real recordings are from one cohort, during exercise.** Fantasia, PRCP and the pharmacological blockade were not available on the machine used. Fantasia matters most: it is at rest, where respiration matters, and it allows a proper test–retest. *Later:* the best version of the winner was run on PRCP and Fantasia in [`three_datasets`](../three_datasets/README.md), and on the blockade in [`m4_adoption`](../m4_adoption/README.md).
 - **The adaptive scale is not a likelihood.** It rescales the noise after a first pass. It repairs calibration, not mechanism (`m3plus`).
 - **States are filtered**, that is, estimated from past beats only, for every model.
 - **The regimes candidate is simpler than the one in `m4/e`**, and its total is the least certain.

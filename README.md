@@ -14,7 +14,7 @@ The version cited in the article is the release **v1.1.1** (`git checkout v1.1.1
    - The estimation engine `engine/model_engine.R` is the reference implementation, about one file. Its fingerprint is in `tests/fixtures/engine.md5`, and the tests check it.
    - `manuscript/model_code.R` is the copy deposited with the article.
    - Since 2026-11-04 the fit runs BFGS from three starting points in prior-whitened coordinates, instead of one. The likelihood, priors and filter are unchanged; see `experiments/parametrization`.
-4. **See what else we tried.** `experiments/` documents about 25 exploratory analyses: alternatives we considered, checks we ran, and the many that failed. [`experiments/README.md`](experiments/README.md) introduces the model and its terms, and lists every experiment with its answer.
+4. **See what else we tried.** `experiments/` documents more than 30 exploratory analyses: alternatives we considered, checks we ran, and the many that failed. [`experiments/README.md`](experiments/README.md) introduces the model and its terms, and lists every experiment with its answer.
 5. **Test the code.** `Rscript tests/run_tests.R` (see Tests). Synthetic data exercise the code; they are not results.
 
 ## The model in brief

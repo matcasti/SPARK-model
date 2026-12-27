@@ -1,5 +1,5 @@
 # EXPERIMENTAL. Idea 6 on the PRCP recordings: tilts and stand-ups from the annotation file as known rectangular inputs (onset to return) to the two drives, with one
-# amplitude per event and per pathway estimated jointly with the OU residuals (GLS), against M3 without inputs. Run from the project root:  Rscript experiments/m3plus/real_inputs.R
+# amplitude per event and per pathway estimated jointly with the OU residuals (GLS), against M3 without inputs. Run from the project root:  Rscript experiments/m3plus/real/real_inputs.R
 source("analysis/00_setup.R"); source("experiments/m3plus/lib.R")
 d <- load_dataset("prcp", cfg); ev <- fread("data/prcp_events.csv"); rows <- list()
 for (rid in names(d$rr)) {

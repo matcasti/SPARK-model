@@ -87,7 +87,7 @@ check("the table of scripts in the supplement lists the scripts of pipeline.R", 
 check("the manuscript and the supplement source files that exist", all(file.exists(unique(unlist(lapply(c("manuscript/manuscript.qmd", "manuscript/supplementary.qmd"), function(f)
   file.path("manuscript", regmatches(read_text(f), gregexpr('(?<=source\\(")[^"]+', read_text(f), perl = TRUE))[[1]])))))))
 
-# ---- 4. Journal limits that do not depend on the results (Chaos, Solitons & Fractals guide for authors) --------------------
+# ---- 4. Journal limits that do not depend on the results (Elsevier guides for authors) --------------------
 highlights <- sub("^- ", "", grep("^- ", readLines("manuscript/support/highlights.md", warn = FALSE), value = TRUE))
 check("highlights: 3 to 5 bullets of at most 85 characters", length(highlights) %in% 3:5 && all(nchar(highlights) <= 85), highlights[nchar(highlights) > 85])
 keywords <- strsplit(sub("^\\*\\*Keywords\\*\\*: ", "", grep("^\\*\\*Keywords\\*\\*:", readLines("manuscript/manuscript.qmd", warn = FALSE), value = TRUE)), ", ")[[1]]

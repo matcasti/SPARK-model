@@ -1,4 +1,4 @@
-# EXPERIMENTAL (round 2). Reciprocity prior with one start versus three starts (cp targets; tau_p = 5 s with typical targets; tau_p = 5 s with cp targets), best objective kept. Run: Rscript experiments/regimes/v2/sim_multi.R [N]
+# EXPERIMENTAL (round 2). Reciprocity prior with one start versus three starts (cp targets; tau_p = 5 s with typical targets; tau_p = 5 s with cp targets), best objective kept. Run: Rscript experiments/regimes/v2/rounds/sim_multi.R [N]
 args <- commandArgs(TRUE); N <- if (length(args)) as.integer(args[1]) else 30L
 source("analysis/00_setup.R"); source("experiments/regimes/v2/lib2.R"); n_cores <- max(1L, min(5L, cfg$cores - 2L)); score <- function(est, truth) sqrt(mean((est - truth)^2)) / sd(truth)
 CONF <- list(recip1 = list(recip = 20), recip3 = list(recip = 20, multi = TRUE))

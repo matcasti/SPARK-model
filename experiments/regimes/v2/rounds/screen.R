@@ -1,6 +1,6 @@
 # EXPERIMENTAL (round 2). Screening of regularised regime fits on a subset: exercise (40, including the six worst held-out cases of round 1), PRCP (10), Fantasia (20).
 # Per recording and configuration: in-sample (dLL vs M3, KS, PACF, tau_p, mu) and held-out forward score (fit first 70%, last 30% scored), plus the change-point gain.
-# Run from the project root:  Rscript experiments/regimes/v2/screen.R
+# Run from the project root:  Rscript experiments/regimes/v2/rounds/screen.R
 source("analysis/00_setup.R"); source("experiments/regimes/lib.R"); n_cores <- max(1L, min(5L, cfg$cores - 2L))
 CONF <- list(base = list(), reg = list(mu_sd = 0.4, mu_max = 1.5), anc = list(anchor_sd = 0.5), reganc = list(mu_sd = 0.4, mu_max = 1.5, anchor_sd = 0.5))
 jobs <- list(); hard <- c("104", "099", "211", "208", "207", "138")

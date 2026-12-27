@@ -30,7 +30,7 @@ a within-person difference smaller than this is not interpretable. How to word e
 | V_P / V_S (λ_P) | 0.81 | 23% | **is the spectral anchor** (from the recording's wavelet spectrum) | Comparable as a spectral summary |
 | τ Parasympathetic (τ_p) | 0.88 | 15% | partly data; 81% of estimates fall outside the prior | With caution: a "fast time constant" that can absorb baroreflex-range oscillations; not a vagal constant |
 | Split between drives (share of x_p variance, SD ratio, κ_P/κ_S, σ_P/σ_S) | 0.8–0.9 | variable | **conditional on the anchor and priors** (κ_P > κ_S is enforced) | Within one design only, after the sensitivity check (section 4) |
-| **τ Sympathetic (τ_S)** | **0.31** | 4.7% | **97% inside the prior; mostly the prior** | **Do not compare between people** |
+| **τ Sympathetic (τ_S)** | **0.31** | 4.7% | **99% inside the prior; mostly the prior** | **Do not compare between people** |
 | Areal velocity, mean excursion index, balance σ, total drive, log balance index (Overview and Autonomic tabs) | not evaluated | not evaluated | descriptive displays | **Do not use for comparisons**: the paper does not support interpreting energy, entropy production, dissipation or allostatic load |
 | Fit RMSE, gated beats, log-likelihood | – | – | quality of the fit | Quality control, not an outcome (log-likelihood only between fits of the same series) |
 
@@ -52,8 +52,8 @@ a within-person difference smaller than this is not interpretable. How to word e
 - This is how the paper uses the model (tilt, exercise): each event against its own baseline.
 - Define rest, stressor and recovery windows (automatic detection or draw them on the tachogram; the *Phase summary* card lists the means per phase).
 - Standardized change = (mean of the state in the stressor window − mean in the baseline window) / SD of the state in the baseline window; compute it from the per-beat CSV.
-- Compare the order and delay of the two drives, and the response size; treat fitted step-response constants as approximate (70% of x_p and 40% of x_s fits reach a search bound in the PRCP data).
-- Check that the pattern is not a drift artifact: split the baseline into two halves and apply the same contrast (in PRCP, the expected sign pattern appeared in 35% of baseline halves against 98% of tilts).
+- Compare the order and delay of the two drives, and the response size; treat fitted step-response constants as approximate (70% of x_p and 50% of x_s fits reach a search bound in the PRCP data).
+- Check that the pattern is not a drift artifact: split the baseline into two halves and apply the same contrast (in PRCP, the expected sign pattern appeared in 33% of baseline halves against 98% of tilts).
 
 ## 4. Before you trust a comparison
 
@@ -76,7 +76,7 @@ a within-person difference smaller than this is not interpretable. How to word e
 
 Section 2 says *which* quantities to compare; this section says *what each one means* and *how to write it up*, so that a number is not given a physiological meaning that the model cannot support. The rule behind every row:
 
-> Describe the **reconstructed state or the fitted parameter**, never the **nerve or the branch**. Words such as *tone*, *activity*, *outflow*, *reactivity* and *balance* belong to measured physiology. SPARK returns model-conditional reconstructions from RR intervals alone, with no validation against nerve activity or pharmacological blockade.
+> Describe the **reconstructed state or the fitted parameter**, never the **nerve or the branch**. Words such as *tone*, *activity*, *outflow*, *reactivity* and *balance* belong to measured physiology. SPARK returns model-conditional reconstructions from RR intervals alone, with no validation against nerve activity. Against pharmacological blockade there is one test, in seven volunteers, and it supports only the vagal-like drive (manuscript, *Response to pharmacological blockade*).
 
 ### 6.1 Quantity by quantity
 
@@ -88,7 +88,7 @@ Section 2 says *which* quantities to compare; this section says *what each one m
 | Overall amplitude σ²_sys | The overall variability of RR that the model has to explain (global scale of both drives). Carries the same information as SDNN and RMSSD. | "Overall modelled variability (σ²_sys), in line with SDNN and RMSSD" | "Total autonomic activity", "autonomic function" or "autonomic reserve" |
 | V_P / V_S (λ_P) | How the model splits the variability between the fast and the slow component. It is **set by the recording's wavelet spectrum** (the spectral anchor), not estimated independently. | "Spectral partition ratio (fast-to-slow variance), derived from the wavelet spectrum of the recording" | "Sympathovagal balance", "autonomic balance", "an LF/HF-type marker of sympathetic dominance", an independent finding about the person |
 | τ Parasympathetic (τ_p) | The time scale of the fast drive: how quickly it relaxes back to baseline. Partly prior-informed (81% of estimates fall outside the prior interval) and able to absorb baroreflex-range oscillations. | "Fast time constant (τ_p), read against its prior"; "higher in group A (δ [value]); [x]% of estimates outside the prior interval" | "Vagal time constant", "parasympathetic reactivation speed", "vagal recovery rate" |
-| τ Sympathetic (τ_S) | The time scale of the slow drive. 97% of estimates fall inside the prior interval, so it mostly returns the prior. | "Not interpreted; prior-dominated (reported for completeness)" | Any between-person or between-group comparison; "sympathetic time constant" or "sympathetic recovery time" |
+| τ Sympathetic (τ_S) | The time scale of the slow drive. 99% of estimates fall inside the prior interval, so it mostly returns the prior. | "Not interpreted; prior-dominated (reported for completeness)" | Any between-person or between-group comparison; "sympathetic time constant" or "sympathetic recovery time" |
 | Split between drives (share of x_p variance, SD ratio, κ_P/κ_S, σ_P/σ_S) | How variability is allocated between the fast and the slow component. Depends on the spectral anchor and the priors, and κ_P > κ_S is enforced. | "Allocation of variability between the fast and the slow component, conditional on the spectral anchor ([sensitivity check result])", within one design | "Vagal dominance" or "sympathetic dominance"; "autonomic balance"; "the vagal share of autonomic activity" |
 | Net tone (needs age) | The mean heart rate minus the intrinsic rate of a population formula for that age (118.1 − 0.57 × age; individual error about ±8 bpm). | "Heart rate relative to the age-predicted intrinsic rate (population formula, an assumption)", only in age-conditional designs | "Net sympathetic tone"; "sympathovagal balance"; "this person's measured intrinsic rate"; any individual-level reading |
 | Standardized change of a state in a perturbation (design C) | Direction and relative size of the change of a reconstructed state from its own baseline, in SDs of that baseline. | "The vagal-like state decreased and the sympathetic-like state increased (standardized change against the own baseline), the expected pattern for vagal withdrawal with sympathetic engagement" | "Vagal withdrawal of [x]%" or "sympathetic activation of [y]%"; comparing the size of the two states (x_s can change by tens of baseline SDs because its baseline SD is small); "proves sympathetic activation" |
@@ -119,7 +119,7 @@ Replace the bracketed values with your own results and delete any clause you can
 - **Different groups (design A).** "Compared with [group B], [group A] had a lower variability amplitude of the vagal-like drive (SD_P, median [value] versus [value] Hz; Cliff's δ = [value], 95% CI [..]; exploratory, n = [..] per group), with a similar baseline pacing rate. SDNN and RMSSD showed the same direction."
 - **Same person over time (design B).** "After [intervention], the fast time constant changed by [x]%, against a window-to-window change of [y]% between two baseline windows of the same person; the change [exceeds / does not exceed] this within-person variability."
 - **Perturbation (design C).** "During [tilt], the vagal-like state decreased ([value] baseline SD) and the sympathetic-like state increased ([value] baseline SD) in [n] of [N] recordings, the expected pattern of vagal withdrawal with sympathetic engagement; the same contrast between two halves of the baseline gave it in [x]%. The sympathetic-like response began [value] s after the vagal-like response ([x]% of fits at a search bound). How the change is split between the two drives is conditional on the spectral anchor ([sensitivity result])."
-- **Limitation.** "The states are model-based reconstructions conditional on the stated assumptions. They have not been validated against microneurography or pharmacological blockade, and RR intervals alone do not identify the tonic level of either branch."
+- **Limitation.** "The states are model-based reconstructions conditional on the stated assumptions. They have not been validated against microneurography; in a public blockade dataset of seven volunteers only the vagal-like state responded as expected; and RR intervals alone do not identify the tonic level of either branch."
 
 ### 6.4 Check your text before submitting
 
@@ -131,7 +131,7 @@ Replace the bracketed values with your own results and delete any clause you can
 
 ## 7. Things SPARK does not give you
 
-- Reference values or thresholds; a clinical diagnosis; validation against nerve activity or pharmacological blockade.
+- Reference values or thresholds; a clinical diagnosis; validation against nerve activity, or of the sympathetic-like drive against pharmacological blockade.
 - Independent estimates of the slow (sympathetic) time constant.
 - Absolute vagal or sympathetic tone: ν₀, μ_P and μ_S enter the likelihood only through ν₀ − μ_P + μ_S, so RR intervals alone do not identify the tonic level of either branch (see `experiments/absolute/`: a tone proportional to the variability reproduces a group contrast but not individual differences and gives implausible magnitudes). The comparable quantities are the variability amplitudes, the time constants and the heart rate; a split into two levels would need pharmacological blockade.
 - Smoothed estimates: the states are filtered, not smoothed (the parameters and the spectral anchor use the whole recording, so the procedure is retrospective rather than strictly causal), and they lag sudden changes. In the Live section, states are provisional until about 5 minutes of recording.

@@ -1,5 +1,5 @@
 # EXPERIMENTAL. Ideas 2 and 3: RTS smoother and propagation of parameter uncertainty (Laplace samples) for the states of M3, scored against the truth on the
-# pipeline's simulated scenarios (same seeds). Run from the project root:  Rscript experiments/m3plus/sim_smooth.R
+# pipeline's simulated scenarios (same seeds). Run from the project root:  Rscript experiments/m3plus/sim/sim_smooth.R
 source("analysis/00_setup.R"); source("experiments/m3plus/lib.R")
 n_cores <- max(1L, min(5L, cfg$cores - 2L)); N_SAMPLES <- 40L
 score <- function(est, var, truth) c(rmse = sqrt(mean((est - truth)^2)) / sd(truth), cor = cor(est, truth), cover = mean(abs(est - truth) <= 1.96 * sqrt(pmax(var, 0))))

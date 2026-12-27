@@ -94,7 +94,7 @@ The variants themselves, including *combined*, were designed after exploring the
 
 ## What this does and does not show
 
-- **The gain holds on new recordings, not in a new population.** The 143 real recordings come from the same cohort and protocol, and earlier experiments (`m3plus`, `m4`) had used the cohort. Fantasia is still the test that matters.
+- **The gain holds on new recordings, not in a new population.** The 143 real recordings come from the same cohort and protocol, and earlier experiments (`m3plus`, `m4`) had used the cohort. Fantasia is still the test that matters. *Later:* *combined* was run on PRCP and Fantasia in [`three_datasets`](../three_datasets/README.md), where it is called M4, and the gain held.
 - **The advantage over production is confirmed too.** The winner had been chosen post hoc in `candidates`. On new recordings and with the rubric fixed it scores 66.7, against 50.
 - **Development and confirmation totals are not comparable with each other**: they come from different recordings. The differences within each set are.
 - **Recalibration repairs the predictions, not the mechanism.** The model still leaves correlation between errors, and it does not know why its errors are skewed. For whoever only uses τ and the states, it changes nothing.

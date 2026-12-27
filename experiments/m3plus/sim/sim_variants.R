@@ -1,5 +1,5 @@
 # EXPERIMENTAL. Ideas 1 (oscillator), 4 (rate-dependent noise), 5 (robust weights) and 6 (known inputs) on simulations whose truth contains the feature,
-# scored against the true states (smoothed estimates). Run from the project root:  Rscript experiments/m3plus/sim_variants.R [scenario]
+# scored against the true states (smoothed estimates). Run from the project root:  Rscript experiments/m3plus/sim/sim_variants.R [scenario]
 source("analysis/00_setup.R"); source("experiments/m3plus/lib.R")
 only <- if (length(commandArgs(TRUE))) commandArgs(TRUE)[1] else NULL
 n_cores <- max(1L, min(5L, cfg$cores - 2L)); N <- 80L
